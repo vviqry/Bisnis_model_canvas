@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Model Canvas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2d3a2d 0%, #1a2e1a 50%, #2d3a2d 100%);
+            display: flex;
+            justify-content: center;
+        }
+
+        .canvas-container {
+            background: #4a5d4a;
+            padding: 0 24px 24px 24px;
+            max-width: 1400px;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 10px;
+            flex-shrink: 0;
+        }
+
+        .header-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #c5d4c5;
+            font-size: 14px;
+        }
+
+        .header-field input {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #6b7c6b;
+            color: #e8f0e8;
+            padding: 4px 8px;
+            font-size: 14px;
+            width: 150px;
+            outline: none;
+        }
+
+        .header-field input:focus {
+            border-bottom-color: #8fa88f;
+        }
+
+        /* Title wrapper with save button */
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .canvas-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #e8f0e8;
+            text-align: center;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .canvas-title:hover {
+            color: #ffffff;
+        }
+
+        .save-btn {
+            opacity: 0;
+            background: #3a4d3a;
+            color: #e8f0e8;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .save-btn.visible {
+            opacity: 1;
+        }
+
+        .save-btn:hover {
+            background: #2d3a2d;
+            transform: scale(1.05);
+        }
+
+        .canvas-grid {
+            display: grid;
+            grid-template-columns: 1fr 0.5fr 0.5fr 1fr 0.5fr 0.5fr 1fr;
+            grid-template-rows: 1fr 1fr 0.8fr;
+            gap: 12px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .canvas-box {
+            background: #e8f0e8;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .box-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d0dcd0;
+            flex-shrink: 0;
+        }
+
+        .box-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: #4a5d4a;
+            color: #e8f0e8;
+            border-radius: 8px;
+        }
+
+        .box-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #2d3a2d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .box-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            min-height: 0;
+        }
+
+        .box-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .box-content::-webkit-scrollbar-track {
+            background: #d0dcd0;
+            border-radius: 3px;
+        }
+
+        .box-content::-webkit-scrollbar-thumb {
+            background: #6b7c6b;
+            border-radius: 3px;
+        }
+
+        .box-content::-webkit-scrollbar-thumb:hover {
+            background: #4a5d4a;
+        }
+
+        .item-list {
+            list-style: none;
+        }
+
+        .item-list li {
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            background: #f5f9f5;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #2d3a2d;
+            border-left: 3px solid #4a5d4a;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-list li:hover {
+            background: #e0ebe0;
+            transform: translateX(4px);
+        }
+
+        .add-item {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .add-item.show {
+            opacity: 1;
+            max-height: 50px;
+        }
+
+        .add-item input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #d0dcd0;
+            border-radius: 6px;
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .add-item input:focus {
+            border-color: #4a5d4a;
+        }
+
+        .add-item button {
+            padding: 8px 16px;
+            background: #4a5d4a;
+            color: #e8f0e8;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .add-item button:hover {
+            background: #3a4d3a;
+            transform: scale(1.05);
+        }
+
+        /* Grid Positions */
+        .key-partners {
+            grid-column: 1;
+            grid-row: 1 / 3;
+        }
+
+        .key-activities {
+            grid-column: 2 / 4;
+            grid-row: 1;
+        }
+
+        .key-resources {
+            grid-column: 2 / 4;
+            grid-row: 2;
+        }
+
+        .value-propositions {
+            grid-column: 4;
+            grid-row: 1 / 3;
+        }
+
+        .customer-relationships {
+            grid-column: 5 / 7;
+            grid-row: 1;
+        }
+
+        .channels {
+            grid-column: 5 / 7;
+            grid-row: 2;
+        }
+
+        .customer-segments {
+            grid-column: 7;
+            grid-row: 1 / 3;
+        }
+
+        .cost-structure {
+            grid-column: 1 / 4;
+            grid-row: 3;
+        }
+
+        .revenue-streams {
+            grid-column: 4 / 8;
+            grid-row: 3;
+        }
+
+        /* Delete button */
+        .item-list li .delete-btn {
+            opacity: 0;
+            background: #c44;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: opacity 0.2s;
+        }
+
+        .item-list li:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .item-list li .delete-btn:hover {
+            background: #a33;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4a5d4a 0%, #3a4d3a 100%);
+            color: #e8f0e8;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Modal for BMC List */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #e8f0e8;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #d0dcd0;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d3a2d;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7c6b;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #c44;
+        }
+
+        .modal-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .bmc-list {
+            list-style: none;
+        }
+
+        .bmc-list li {
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: #f5f9f5;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid #4a5d4a;
+        }
+
+        .bmc-list li:hover {
+            background: #e0ebe0;
+            transform: translateX(4px);
+        }
+
+        .bmc-list li.active {
+            background: #4a5d4a;
+            color: #e8f0e8;
+        }
+
+        .bmc-item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .bmc-item-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .bmc-item-date {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .bmc-item-delete {
+            background: #c44;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .bmc-list li:hover .bmc-item-delete {
+            opacity: 1;
+        }
+
+        .bmc-item-delete:hover {
+            background: #a33;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7c6b;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .canvas-grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+                height: auto;
+            }
+
+            .canvas-box {
+                grid-column: auto !important;
+                grid-row: auto !important;
+                min-height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="canvas-container">
+        <div class="canvas-header">
+            <div class="header-field">
+                <label>Project:</label>
+                <input type="text" id="projectName" placeholder="Project name">
+            </div>
+            <div class="title-wrapper">
+                <h1 class="canvas-title" onclick="openBMCList()">Business Model Canvas</h1>
+                <button class="save-btn" id="saveBtn" onclick="saveCurrentBMC()">
+                    💾 Save
+                </button>
+            </div>
+            <div class="header-field">
+                <label>Date:</label>
+                <input type="text" id="canvasDate" placeholder="DD/MM/YYYY">
+            </div>
+        </div>
+
+        <div class="canvas-grid">
+            <!-- Key Partners -->
+            <div class="canvas-box key-partners">
+                <div class="box-header">
+                    <div class="box-icon">🤝</div>
+                    <span class="box-title">Key Partners</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="key-partners-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add partner..." onkeypress="handleKeyPress(event, 'key-partners')">
+                    <button onclick="addItem('key-partners')">+</button>
+                </div>
+            </div>
+
+            <!-- Key Activities -->
+            <div class="canvas-box key-activities">
+                <div class="box-header">
+                    <div class="box-icon">⚡</div>
+                    <span class="box-title">Key Activities</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="key-activities-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add activity..." onkeypress="handleKeyPress(event, 'key-activities')">
+                    <button onclick="addItem('key-activities')">+</button>
+                </div>
+            </div>
+
+            <!-- Key Resources -->
+            <div class="canvas-box key-resources">
+                <div class="box-header">
+                    <div class="box-icon">🏭</div>
+                    <span class="box-title">Key Resources</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="key-resources-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add resource..." onkeypress="handleKeyPress(event, 'key-resources')">
+                    <button onclick="addItem('key-resources')">+</button>
+                </div>
+            </div>
+
+            <!-- Value Propositions -->
+            <div class="canvas-box value-propositions">
+                <div class="box-header">
+                    <div class="box-icon">🎁</div>
+                    <span class="box-title">Value Propositions</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="value-propositions-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add value..." onkeypress="handleKeyPress(event, 'value-propositions')">
+                    <button onclick="addItem('value-propositions')">+</button>
+                </div>
+            </div>
+
+            <!-- Customer Relationships -->
+            <div class="canvas-box customer-relationships">
+                <div class="box-header">
+                    <div class="box-icon">❤️</div>
+                    <span class="box-title">Customer Relationships</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="customer-relationships-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add relationship..." onkeypress="handleKeyPress(event, 'customer-relationships')">
+                    <button onclick="addItem('customer-relationships')">+</button>
+                </div>
+            </div>
+
+            <!-- Channels -->
+            <div class="canvas-box channels">
+                <div class="box-header">
+                    <div class="box-icon">📦</div>
+                    <span class="box-title">Channels</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="channels-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add channel..." onkeypress="handleKeyPress(event, 'channels')">
+                    <button onclick="addItem('channels')">+</button>
+                </div>
+            </div>
+
+            <!-- Customer Segments -->
+            <div class="canvas-box customer-segments">
+                <div class="box-header">
+                    <div class="box-icon">👥</div>
+                    <span class="box-title">Customer Segments</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="customer-segments-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add segment..." onkeypress="handleKeyPress(event, 'customer-segments')">
+                    <button onclick="addItem('customer-segments')">+</button>
+                </div>
+            </div>
+
+            <!-- Cost Structure -->
+            <div class="canvas-box cost-structure">
+                <div class="box-header">
+                    <div class="box-icon">💰</div>
+                    <span class="box-title">Cost Structure</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="cost-structure-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add cost..." onkeypress="handleKeyPress(event, 'cost-structure')">
+                    <button onclick="addItem('cost-structure')">+</button>
+                </div>
+            </div>
+
+            <!-- Revenue Streams -->
+            <div class="canvas-box revenue-streams">
+                <div class="box-header">
+                    <div class="box-icon">💵</div>
+                    <span class="box-title">Revenue Streams</span>
+                </div>
+                <div class="box-content">
+                    <ul class="item-list" id="revenue-streams-list"></ul>
+                </div>
+                <div class="add-item">
+                    <input type="text" placeholder="Add revenue..." onkeypress="handleKeyPress(event, 'revenue-streams')">
+                    <button onclick="addItem('revenue-streams')">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" onclick="createNewBMC()" title="Create New BMC">+</button>
+
+    <!-- Modal for BMC List -->
+    <div class="modal-overlay" id="bmcModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">📋 Saved BMC Projects</h2>
+                <button class="modal-close" onclick="closeBMCList()">×</button>
+            </div>
+            <div class="modal-content">
+                <ul class="bmc-list" id="bmcList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SECTIONS = [
+            'key-partners', 'key-activities', 'key-resources', 
+            'value-propositions', 'customer-relationships', 'channels',
+            'customer-segments', 'cost-structure', 'revenue-streams'
+        ];
+
+        let currentBMCId = localStorage.getItem('currentBMCId') || null;
+        let saveButtonTimeout = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!currentBMCId) {
+                currentBMCId = generateId();
+                localStorage.setItem('currentBMCId', currentBMCId);
+            }
+            loadCurrentBMC();
+            setupSaveButtonHover();
+        });
+
+        // Generate unique ID
+        function generateId() {
+            return 'bmc_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Setup save button hover behavior
+        function setupSaveButtonHover() {
+            const titleWrapper = document.querySelector('.title-wrapper');
+            const saveBtn = document.getElementById('saveBtn');
+
+            titleWrapper.addEventListener('mouseenter', function() {
+                saveBtn.classList.add('visible');
+            });
+
+            titleWrapper.addEventListener('mouseleave', function() {
+                saveBtn.classList.remove('visible');
+            });
+        }
+
+        // Load current BMC data
+        function loadCurrentBMC() {
+            const bmcData = getBMCData(currentBMCId);
+            
+            // Clear all lists
+            SECTIONS.forEach(section => {
+                document.getElementById(`${section}-list`).innerHTML = '';
+            });
+
+            if (bmcData) {
+                document.getElementById('projectName').value = bmcData.projectName || '';
+                document.getElementById('canvasDate').value = bmcData.date || '';
+                
+                SECTIONS.forEach(section => {
+                    const items = bmcData.sections[section] || [];
+                    items.forEach(item => addItemToDOM(section, item));
+                });
+            } else {
+                document.getElementById('projectName').value = '';
+                document.getElementById('canvasDate').value = '';
+            }
+        }
+
+        // Get BMC data from localStorage
+        function getBMCData(id) {
+            const allBMCs = JSON.parse(localStorage.getItem('bmcProjects') || '{}');
+            return allBMCs[id] || null;
+        }
+
+        // Save current BMC
+        function saveCurrentBMC() {
+            const projectName = document.getElementById('projectName').value.trim() || 'Untitled Project';
+            const date = document.getElementById('canvasDate').value || new Date().toLocaleDateString('id-ID');
+            
+            const bmcData = {
+                id: currentBMCId,
+                projectName: projectName,
+                date: date,
+                lastModified: new Date().toISOString(),
+                sections: {}
+            };
+
+            SECTIONS.forEach(section => {
+                const list = document.getElementById(`${section}-list`);
+                const items = Array.from(list.querySelectorAll('li span')).map(span => span.textContent);
+                bmcData.sections[section] = items;
+            });
+
+            const allBMCs = JSON.parse(localStorage.getItem('bmcProjects') || '{}');
+            allBMCs[currentBMCId] = bmcData;
+            localStorage.setItem('bmcProjects', JSON.stringify(allBMCs));
+
+            // Visual feedback
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerHTML = '✅ Saved!';
+            setTimeout(() => {
+                saveBtn.innerHTML = '💾 Save';
+            }, 2000);
+        }
+
+        // Auto-save on changes
+        function autoSave() {
+            const projectName = document.getElementById('projectName').value.trim();
+            if (projectName) {
+                saveCurrentBMC();
+            }
+        }
+
+        // Create new BMC
+        function createNewBMC() {
+            // Save current before creating new
+            const projectName = document.getElementById('projectName').value.trim();
+            if (projectName) {
+                saveCurrentBMC();
+            }
+
+            // Create new
+            currentBMCId = generateId();
+            localStorage.setItem('currentBMCId', currentBMCId);
+            
+            // Clear all
+            document.getElementById('projectName').value = '';
+            document.getElementById('canvasDate').value = '';
+            SECTIONS.forEach(section => {
+                document.getElementById(`${section}-list`).innerHTML = '';
+            });
+        }
+
+        // Open BMC list modal
+        function openBMCList() {
+            const modal = document.getElementById('bmcModal');
+            const listContainer = document.getElementById('bmcList');
+            const allBMCs = JSON.parse(localStorage.getItem('bmcProjects') || '{}');
+            
+            listContainer.innerHTML = '';
+
+            const bmcArray = Object.values(allBMCs).sort((a, b) => 
+                new Date(b.lastModified) - new Date(a.lastModified)
+            );
+
+            if (bmcArray.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No saved BMC projects yet.<br>Click the + button to create one!</p>
+                    </div>
+                `;
+            } else {
+                bmcArray.forEach(bmc => {
+                    const li = document.createElement('li');
+                    li.className = bmc.id === currentBMCId ? 'active' : '';
+                    li.innerHTML = `
+                        <div class="bmc-item-info" onclick="loadBMC('${bmc.id}')">
+                            <span class="bmc-item-name">${bmc.projectName}</span>
+                            <span class="bmc-item-date">${bmc.date}</span>
+                        </div>
+                        <button class="bmc-item-delete" onclick="event.stopPropagation(); deleteBMC('${bmc.id}')">🗑️</button>
+                    `;
+                    listContainer.appendChild(li);
+                });
+            }
+
+            modal.classList.add('active');
+        }
+
+        // Close BMC list modal
+        function closeBMCList() {
+            document.getElementById('bmcModal').classList.remove('active');
+        }
+
+        // Load a specific BMC
+        function loadBMC(id) {
+            // Save current first
+            const projectName = document.getElementById('projectName').value.trim();
+            if (projectName) {
+                saveCurrentBMC();
+            }
+
+            currentBMCId = id;
+            localStorage.setItem('currentBMCId', currentBMCId);
+            loadCurrentBMC();
+            closeBMCList();
+        }
+
+        // Delete a BMC
+        function deleteBMC(id) {
+            if (confirm('Delete this BMC project?')) {
+                const allBMCs = JSON.parse(localStorage.getItem('bmcProjects') || '{}');
+                delete allBMCs[id];
+                localStorage.setItem('bmcProjects', JSON.stringify(allBMCs));
+
+                if (id === currentBMCId) {
+                    createNewBMC();
+                }
+
+                openBMCList(); // Refresh list
+            }
+        }
+
+        // Save data for a section
+        function saveData(section) {
+            autoSave();
+        }
+
+        // Add item to DOM
+        function addItemToDOM(section, text) {
+            const list = document.getElementById(`${section}-list`);
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span>${text}</span>
+                <button class="delete-btn" onclick="deleteItem(this, '${section}')">×</button>
+            `;
+            list.appendChild(li);
+        }
+
+        // Add new item
+        function addItem(section) {
+            const container = document.querySelector(`.${section.replace(/-/g, '-')} .add-item input`);
+            const text = container.value.trim();
+            
+            if (text) {
+                addItemToDOM(section, text);
+                saveData(section);
+                container.value = '';
+            }
+        }
+
+        // Handle Enter key
+        function handleKeyPress(event, section) {
+            if (event.key === 'Enter') {
+                addItem(section);
+            }
+        }
+
+        // Delete item
+        function deleteItem(btn, section) {
+            btn.parentElement.remove();
+            saveData(section);
+        }
+
+        // Save header fields on change
+        document.getElementById('projectName').addEventListener('input', autoSave);
+        document.getElementById('canvasDate').addEventListener('input', autoSave);
+
+        // Close modal on overlay click
+        document.getElementById('bmcModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBMCList();
+            }
+        });
+
+        // Bottom-entry detection for add-item forms
+        document.querySelectorAll('.canvas-box').forEach(box => {
+            const addItem = box.querySelector('.add-item');
+            
+            box.addEventListener('mouseenter', function(e) {
+                const rect = box.getBoundingClientRect();
+                const entryY = e.clientY;
+                const bottomThreshold = rect.bottom - 50; // Last 50px is "bottom zone"
+                
+                // Only show if cursor entered from bottom area
+                if (entryY >= bottomThreshold) {
+                    addItem.classList.add('show');
+                }
+            });
+
+            box.addEventListener('mouseleave', function() {
+                addItem.classList.remove('show');
+            });
+
+            // Also show when hovering near bottom inside the box
+            box.addEventListener('mousemove', function(e) {
+                const rect = box.getBoundingClientRect();
+                const bottomThreshold = rect.bottom - 60; // Bottom 60px zone
+                
+                if (e.clientY >= bottomThreshold) {
+                    addItem.classList.add('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
